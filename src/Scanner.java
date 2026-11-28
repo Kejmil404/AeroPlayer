@@ -20,6 +20,7 @@ final class Scanner implements Runnable {
     private Hashtable dirIdx = new Hashtable();
     private Hashtable dirArt = new Hashtable();
     private Vector out = new Vector();
+    private Vector lyricFiles = new Vector();
     private Hashtable old = new Hashtable();
     private final MetaReader meta = new MetaReader();
 
@@ -59,6 +60,8 @@ final class Scanner implements Runnable {
             current = "Porz\u0105dkowanie biblioteki\u2026";
             Library.build(out, d, dirArt);
             Library.save();
+            current = "Dopasowywanie tekst\u00F3w\u2026";
+            Lyrics.index(lyricFiles, Library.tracks);
             Covers.libraryChanged();
             changed = true;
 
@@ -94,6 +97,8 @@ final class Scanner implements Runnable {
             if (isAudio(l)) {
                 if (myIdx < 0) myIdx = dirIndex(dir);
                 addFile(dir, n, myIdx);
+            } else if (Lyrics.isLyricsFile(l)) {
+                lyricFiles.addElement(dir + n);
             } else if (l.endsWith(".jpg") || l.endsWith(".jpeg") || l.endsWith(".png")) {
                 int rank = 50;
                 for (int k = 0; k < ART.length; k++) if (l.equals(ART[k])) rank = k;

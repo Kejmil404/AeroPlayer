@@ -230,6 +230,14 @@ final class MetaReader {
         return any ? v : 0;
     }
 
+    /** Jak leadingInt, ale z obsluga znaku (+/-). */
+    static int leadingIntSigned(String s) {
+        s = s.trim();
+        if (s.startsWith("-")) return -leadingInt(s.substring(1));
+        if (s.startsWith("+")) return leadingInt(s.substring(1));
+        return leadingInt(s);
+    }
+
     private static int syncsafe(int v) {
         return ((v >> 24) & 0x7F) << 21 | ((v >> 16) & 0x7F) << 14 | ((v >> 8) & 0x7F) << 7 | (v & 0x7F);
     }

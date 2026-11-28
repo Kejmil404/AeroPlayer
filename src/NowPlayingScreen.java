@@ -65,6 +65,12 @@ final class NowPlayingScreen extends Screen {
             prefetch(Engine.at(-1), Covers.MAIN);
         }
 
+        LyricsView view = lyricsFor(cur);
+        if (view != null) {
+            // --- tekst piosenki zamiast okladek
+            int lt = Theme.HDR + 4;
+            view.paint(g, 6, lt, W - 12, floor + 2 - lt);
+        } else {
         // --- karuzela: kolejnosc rysowania od najdalszych
         int[] offs = { -2, 2, -1, 1, 0 };
         if (animDir != 0) {
@@ -96,6 +102,7 @@ final class NowPlayingScreen extends Screen {
             int top = floor - size;
             if (im != null) g.drawImage(im, x - size / 2, top, TL);
             if (re != null) g.drawImage(re, x - size / 2, floor, TL);
+        }
         }
 
         Theme.header(g, "Teraz odtwarzane", Engine.count() > 0 ? (Engine.pos + 1) + "/" + Engine.count() : null);
@@ -168,6 +175,12 @@ final class NowPlayingScreen extends Screen {
                    Engine.repeat > 0 ? on : off);
 
         Theme.footer(g, "Opcje", "Wstecz", false);
+        if (cur != null && Lyrics.has(cur)) {
+            g.setFont(Theme.fS);
+            g.setColor(Settings.light ? Theme.cDim : 0xC8D8E8);
+            g.drawString(view != null ? "# ok\u0142adka" : "# tekst", W / 2, H - Theme.FTR + (Theme.FTR - Theme.fS.getHeight()) / 2,
+                         Graphics.TOP | Graphics.HCENTER);
+        }
     }
 
     private int absF(int o, int t256) {
@@ -187,11 +200,50 @@ final class NowPlayingScreen extends Screen {
         return o > dist ? dist : o;
     }
 
+    // ------------------------------------------------------------ tekst piosenki
+    private boolean lyrMode;
+    private LyricsView lv;
+    private Track lvMiss;
+
+    /** Widok tekstu dla biezacego utworu, gdy tryb tekstu wlaczony i tekst istnieje. */
+    private LyricsView lyricsFor(Track cur) {
+        if (!lyrMode || cur == null) return null;
+        if (lv != null && lv.track == cur) return lv;
+        if (lvMiss == cur) return null;
+        lv = null;
+        Lyrics y = Lyrics.has(cur) ? Lyrics.load(cur) : null;
+        if (y == null) {
+            lvMiss = cur;
+            return null;
+        }
+        lv = new LyricsView(cur, y);
+        return lv;
+    }
+
+    void toggleLyrics() {
+        Track cur = Engine.current();
+        if (!lyrMode && !Lyrics.has(cur)) {
+            ui.toast("Brak tekstu \u2013 wgraj .lyricsfile.yaml lub .lrc i zeskanuj");
+            return;
+        }
+        lyrMode = !lyrMode;
+        lvMiss = null;
+    }
+
+    boolean lyricsShown() {
+        return lyrMode && lv != null && lv.track == Engine.current();
+    }
+
     boolean animating() {
+        if (lyricsShown() && lv.animating()) return true;
         return animDir != 0;
     }
 
     int idleMs() {
+        if (lyricsShown()) {
+            int li = lv.idleMs();
+            if (li > 0) return li;
+        }
         Track c = Engine.current();
         if (c != null && Settings.anim && Engine.state == Engine.PLAYING
                 && Theme.fMB.stringWidth(c.title) > Theme.W - 20) return 80;
@@ -202,7 +254,15 @@ final class NowPlayingScreen extends Screen {
     boolean key(int k, int ga, boolean rep) {
         if (k == LSK) {
             Track t = Engine.current();
-            if (!rep && t != null) ui.push(MenuScreen.forTrack(ui, t, true, false));
+            if (!rep && t != null) {
+                MenuScreen m = MenuScreen.forTrack(ui, t, true, false);
+                if (Lyrics.has(t)) {
+                    m.add(lyricsShown() ? "Poka\u017C ok\u0142adk\u0119" : "Poka\u017C tekst", new Runnable() {
+                        public void run() { toggleLyrics(); }
+                    });
+                }
+                ui.push(m);
+            }
             return true;
         }
         if (ga == Canvas.LEFT || ga == Canvas.RIGHT) {
@@ -220,6 +280,14 @@ final class NowPlayingScreen extends Screen {
                 if (seekMs < 0) seekMs = 0;
                 if (d > 0 && seekMs > d - 1000) seekMs = d - 1000;
             }
+            return true;
+        }
+        if ((ga == Canvas.UP || ga == Canvas.DOWN) && lyricsShown()) {
+            lv.scrollBy(ga == Canvas.UP ? -2 : 2);
+            return true;
+        }
+        if (k == Canvas.KEY_POUND) {
+            if (!rep) toggleLyrics();
             return true;
         }
         if (ga == Canvas.UP || ga == Canvas.DOWN) {

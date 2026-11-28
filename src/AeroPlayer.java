@@ -31,6 +31,7 @@ public class AeroPlayer extends MIDlet {
                 Theme.ensure(ui.getWidth(), ui.getHeight());
                 Stats.load();
                 Library.load();
+                Lyrics.load();
                 Covers.start();
                 Engine.start();
                 Engine.restoreState();

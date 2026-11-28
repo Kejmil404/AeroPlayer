@@ -32,6 +32,25 @@ Edycja używa zwykłego formularza telefonu, więc piszesz normalnie, z T9 i pol
 - **M4A/AAC i inne**: zmiany są zapisywane tylko w bibliotece aplikacji (znikną po skanowaniu z „Kodowaniem tagów”).
 - *Edytuj cały album*: album, wykonawca albumu, wykonawca wszystkich utworów i rok naraz. Puste pole = bez zmian.
 
+## Teksty piosenek
+
+Obsługiwane formaty:
+- **Lyricsfile** (`*.lyricsfile.yaml`) – to, co pobierasz z lrc.red (format LRCLIB). Teksty zsynchronizowane
+  (`lines` z `start_ms`), także słowo po słowie (`words`, wtedy śpiewane słowa podświetlają się na kolor motywu),
+  i niezsynchronizowane (tylko `plain`). `offset_ms` i `instrumental` też są brane pod uwagę.
+- **LRC** (`*.lrc`) – `[mm:ss.xx]`, kilka znaczników w jednej linii, `[offset:]`, `[ar:]`/`[ti:]`.
+- **TXT** – zwykły tekst, tylko gdy nazywa się tak samo jak plik z muzyką.
+
+Gdzie wrzucać: gdziekolwiek w folderze z muzyką – obok utworu albo np. do jednego folderu `Teksty/`.
+Po wgraniu nowych plików zrób **Skanuj bibliotekę** (jest szybkie, nie czyta ponownie niezmienionych utworów).
+Dopasowanie do utworu, po kolei:
+1. ta sama nazwa co plik audio (`01 Utwór.mp3` ↔ `01 Utwór.lrc` / `01 Utwór.lyricsfile.yaml`),
+2. tytuł i wykonawca z `metadata` w pliku (albo `[ar:]`/`[ti:]` w LRC) = tagi utworu,
+3. nazwa pliku z lrc.red (`Wykonawca_-_Tytuł`, gdzie polskie litery i spacje są zamienione na `_`).
+
+Na ekranie odtwarzania `#` (albo Opcje → Pokaż tekst) przełącza okładkę na tekst.
+W trybie tekstu góra/dół przewijają (głośność wtedy tylko klawiszami z boku), a po 5 s tekst wraca do bieżącej linii.
+
 ## Okładki w „playlistach”
 
 Jeśli utwory jednego albumu mają różne osadzone okładki, każdy utwór pokazuje swoją
@@ -42,7 +61,7 @@ Jeśli utwory jednego albumu mają różne osadzone okładki, każdy utwór poka
 | Gdzie | Klawisz | Akcja |
 |---|---|---|
 | wszędzie | `*` | pauza / odtwarzanie |
-| wszędzie | `#` | ekran odtwarzania |
+| poza odtwarzaniem | `#` | ekran odtwarzania |
 | wszędzie | klawisze głośności | głośność |
 | listy | `2`–`9` | skok do litery (jak T9, kolejne naciśnięcia = następna pozycja) |
 | listy | lewo / prawo | strona w górę / w dół |
@@ -53,6 +72,7 @@ Jeśli utwory jednego albumu mają różne osadzone okładki, każdy utwór poka
 | odtwarzanie | `1` / `3` | losowo / powtarzanie (brak → wszystkie → jeden) |
 | odtwarzanie | `4` / `6` | −10 s / +10 s |
 | odtwarzanie | `2` / `0` / `8` | kolejka / album / wykonawca |
+| odtwarzanie | `#` | tekst piosenki ↔ okładka |
 | listy, album, odtwarzanie | lewa miękka | Opcje (edycja tagów, przejście do albumu/wykonawcy) |
 | podsumowanie | środek | odtwórz Twoje top 25 |
 | podsumowanie | lewa miękka | ten rok ↔ cały czas |

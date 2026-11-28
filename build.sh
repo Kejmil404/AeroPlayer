@@ -9,7 +9,7 @@ LIB=$WTK/lib
 CP=$LIB/cldcapi11.jar:$LIB/midpapi20.jar:$LIB/jsr75.jar:$LIB/mmapi.jar
 
 NAME=AeroPlayer
-VERSION=1.1.0
+VERSION=1.2.0
 
 rm -rf build
 mkdir -p build/classes build/preverified dist
