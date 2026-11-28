@@ -72,7 +72,7 @@ final class AlbumGridScreen extends Screen {
             g.drawString("Brak album\u00F3w", Theme.W / 2, top + v / 2, Graphics.TOP | Graphics.HCENTER);
         }
         Theme.header(g, "Albumy", al.length > 0 ? (sel + 1) + "/" + al.length : null);
-        Theme.footer(g, Engine.count() > 0 ? "Odtwarzane" : null, "Wstecz", true);
+        Theme.footer(g, al.length > 0 ? "Opcje" : null, "Wstecz", true);
     }
 
     boolean animating() {
@@ -82,7 +82,7 @@ final class AlbumGridScreen extends Screen {
     boolean key(int k, int ga, boolean rep) {
         int n = al.length;
         if (k == LSK) {
-            if (!rep && Engine.count() > 0) ui.openNowPlaying();
+            if (!rep && n > 0) ui.push(MenuScreen.forAlbum(ui, al[sel]));
             return true;
         }
         if (isBack(k)) {

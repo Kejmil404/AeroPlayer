@@ -5,6 +5,7 @@ import javax.microedition.midlet.MIDlet;
 /** AeroPlayer - odtwarzacz muzyki J2ME (Sony Ericsson JP-8, 240x320). */
 public class AeroPlayer extends MIDlet {
     private Display display;
+    static AeroPlayer I;
     private UI ui;
     private boolean started;
 
@@ -14,6 +15,7 @@ public class AeroPlayer extends MIDlet {
             return;
         }
         started = true;
+        I = this;
         display = Display.getDisplay(this);
         Settings.load();
         Text.cp1250 = Settings.cp1250;
@@ -55,6 +57,12 @@ public class AeroPlayer extends MIDlet {
     void exit() {
         shutdown();
         notifyDestroyed();
+    }
+
+    /** Pokazuje natywny ekran (np. formularz edycji) albo wraca do plotna (d == null). */
+    void show(javax.microedition.lcdui.Displayable d) {
+        display.setCurrent(d != null ? d : ui);
+        if (d == null) ui.request();
     }
 
     /** Sony Ericsson: setCurrent(null) chowa aplikacje w tle (muzyka gra dalej). */

@@ -78,6 +78,29 @@ final class Src {
         }
     }
 
+    /** Czyta do len bajtow (bez unsync), zwraca liczbe albo -1 na koncu pliku. */
+    int readSome(byte[] d, int off, int len) throws IOException {
+        if (unsync) {
+            int n = 0;
+            while (n < len) {
+                int b = read();
+                if (b < 0) break;
+                d[off + n++] = (byte) b;
+            }
+            return n == 0 ? -1 : n;
+        }
+        if (bp >= bl) {
+            bl = in.read(buf, 0, buf.length);
+            bp = 0;
+            if (bl <= 0) { bl = 0; return -1; }
+        }
+        int n = bl - bp;
+        if (n > len) n = len;
+        System.arraycopy(buf, bp, d, off, n);
+        bp += n; pos += n; raw += n;
+        return n;
+    }
+
     /** Pomija n bajtow logicznych. Bez unsync korzysta z InputStream.skip (szybko). */
     void skip(long n) throws IOException {
         if (n <= 0) return;

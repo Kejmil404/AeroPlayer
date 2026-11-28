@@ -124,6 +124,46 @@ final class Scanner implements Runnable {
             || l.endsWith(".mid") || l.endsWith(".midi") || l.endsWith(".wma") || l.endsWith(".m4b");
     }
 
+    /** Przepisuje odczytane tagi do utworu. */
+    static void fill(Track t, MetaReader meta, String name) {
+        t.title = meta.title;
+        t.artist = meta.artist;
+        t.album = meta.album;
+        t.albumArtist = meta.albumArtist;
+        if (t.title.length() == 0 || t.artist.length() == 0) {
+            meta.fromFileName(name);
+            if (t.title.length() == 0) t.title = meta.title;
+            if (t.artist.length() == 0) t.artist = meta.artist;
+        }
+        t.trackNo = meta.disc * 1000 + (meta.track > 999 ? 999 : meta.track);
+        t.year = meta.year > 9999 ? 0 : meta.year;
+        if (meta.durMs > 0) t.dur = meta.durMs;
+        t.artOff = meta.artOff;
+        t.artLen = meta.artLen;
+        t.artFlags = meta.artFlags;
+    }
+
+    /** Ponowny odczyt tagow jednego pliku (po edycji). */
+    static boolean reread(Track t) {
+        FileConnection fc = null;
+        java.io.InputStream in = null;
+        try {
+            fc = Files.open(t.path(), Connector.READ);
+            long size = fc.fileSize();
+            in = fc.openInputStream();
+            MetaReader m = new MetaReader();
+            m.read(in, t.path(), size);
+            t.size = (int) size;
+            fill(t, m, t.file);
+            return true;
+        } catch (Throwable e) {
+            return false;
+        } finally {
+            if (in != null) try { in.close(); } catch (Throwable e) { }
+            Files.close(fc);
+        }
+    }
+
     private int dirIndex(String dir) {
         Integer i = (Integer) dirIdx.get(dir);
         if (i != null) return i.intValue();
@@ -166,21 +206,7 @@ final class Scanner implements Runnable {
             if (in != null) try { in.close(); } catch (Throwable e) { }
             Files.close(fc);
         }
-        t.title = meta.title;
-        t.artist = meta.artist;
-        t.album = meta.album;
-        t.albumArtist = meta.albumArtist;
-        if (t.title.length() == 0 || t.artist.length() == 0) {
-            meta.fromFileName(name);
-            if (t.title.length() == 0) t.title = meta.title;
-            if (t.artist.length() == 0) t.artist = meta.artist;
-        }
-        t.trackNo = meta.disc * 1000 + (meta.track > 999 ? 999 : meta.track);
-        t.year = meta.year > 9999 ? 0 : meta.year;
-        t.dur = meta.durMs;
-        t.artOff = meta.artOff;
-        t.artLen = meta.artLen;
-        t.artFlags = meta.artFlags;
+        fill(t, meta, name);
         out.addElement(t);
         found++;
     }

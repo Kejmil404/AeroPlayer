@@ -159,7 +159,7 @@ final class HomeScreen extends ListScreen {
                          : "Wybierz album lub losuj", tw), tx, cy + 6 + Theme.fMB.getHeight(), TL);
             return;
         }
-        Image im = Covers.get(t.alb, Covers.GRID);
+        Image im = Covers.get(t.pic(), Covers.GRID);
         g.drawImage(im, cx, cy, TL);
         g.setFont(Theme.fMB);
         Theme.shadowText(g, Text.fit(Theme.fMB, t.title, tw), tx, cy + 2, TL, Theme.cText);

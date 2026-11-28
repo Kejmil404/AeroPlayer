@@ -17,7 +17,7 @@ final class TracksScreen extends ListScreen {
         return showArtist ? t.who() : t.alb.name;
     }
 
-    Album art(int i) { return tracks[i].alb; }
+    Album art(int i) { return tracks[i].pic(); }
 
     String right(int i) {
         int d = tracks[i].dur;
@@ -35,6 +35,8 @@ final class TracksScreen extends ListScreen {
         }
         return mk;
     }
+
+    Track optTrack(int i) { return tracks[i]; }
 
     void select(int i) {
         Engine.setQueue(tracks, i, false);

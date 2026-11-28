@@ -23,8 +23,20 @@ abstract class ListScreen extends Screen {
     String right(int i) { return null; }
     boolean thumbs() { return true; }
     int marked() { return -1; }
-    String leftSoft() { return Engine.count() > 0 ? "Odtwarzane" : null; }
-    void leftAction() { ui.openNowPlaying(); }
+    /** Utwor, dla ktorego lewy klawisz otwiera menu "Opcje" (null = brak menu). */
+    Track optTrack(int i) { return null; }
+    boolean inAlbum() { return false; }
+
+    String leftSoft() {
+        if (count() > 0 && optTrack(sel) != null) return "Opcje";
+        return Engine.count() > 0 ? "Odtwarzane" : null;
+    }
+
+    void leftAction() {
+        Track t = count() > 0 ? optTrack(sel) : null;
+        if (t != null) ui.push(MenuScreen.forTrack(ui, t, false, inAlbum()));
+        else ui.openNowPlaying();
+    }
     String rightSoft() { return "Wstecz"; }
     String emptyText() { return "Brak element\u00F3w"; }
     String headerRight() { return count() > 0 ? (sel + 1) + "/" + count() : null; }

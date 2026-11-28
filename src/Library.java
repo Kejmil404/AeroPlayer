@@ -14,6 +14,7 @@ final class Library {
     static Track[] tracks = new Track[0];          // posortowane po tytule
     static Album[] albums = new Album[0];          // posortowane po nazwie
     static Artist[] artists = new Artist[0];       // posortowane po nazwie
+    static Album[] trackArt = new Album[0];        // okladki utworow innych niz okladka albumu
     static Hashtable byKey = new Hashtable();      // Integer(key) -> Track
     static boolean dirty;
     static int version;                            // rosnie przy kazdej przebudowie
@@ -24,6 +25,21 @@ final class Library {
 
     static Track find(int key) {
         return (Track) byKey.get(new Integer(key));
+    }
+
+    /** Album albo okladka utworu po identyfikatorze (dla cache okladek). */
+    static Album artById(int id) {
+        Album[] al = albums;
+        if (id >= 0 && id < al.length) return al[id];
+        Album[] ta = trackArt;
+        id -= al.length;
+        return id >= 0 && id < ta.length ? ta[id] : null;
+    }
+
+    /** Czy utwory albumu maja rozne okladki. */
+    static boolean mixedArt(Album a) {
+        for (int i = 0; i < a.tracks.length; i++) if (a.tracks[i].cover != null) return true;
+        return false;
     }
 
     static String dirName(int dir) {
@@ -103,6 +119,30 @@ final class Library {
         Text.sort(al, ak);
         for (int i = 0; i < al.length; i++) al[i].id = i;
 
+        // --- wlasne okladki utworow (np. "playlista" zrobiona jako album):
+        // utwor ma osadzona okladke o innym rozmiarze niz okladka albumu -> to inny obrazek
+        Vector own = new Vector();
+        for (int i = 0; i < al.length; i++) {
+            Album a = al[i];
+            for (int j = 0; j < a.tracks.length; j++) {
+                Track t = a.tracks[j];
+                t.cover = null;
+                if (a.artTrack == null || t == a.artTrack || t.artOff < 0 || t.artLen <= 16) continue;
+                if (t.artLen == a.artTrack.artLen) continue;
+                Album h = new Album();
+                h.name = a.name;
+                h.artist = a.artist;
+                h.tracks = new Track[] { t };
+                h.artTrack = t;
+                h.cacheKey = ("t|" + t.path()).hashCode();
+                h.id = al.length + own.size();
+                own.addElement(h);
+                t.cover = h;
+            }
+        }
+        Album[] ta = new Album[own.size()];
+        own.copyInto(ta);
+
         // --- wykonawcy
         Hashtable ag = new Hashtable();
         Vector aorder = new Vector();
@@ -158,6 +198,7 @@ final class Library {
         tracks = all;
         albums = al;
         artists = ar;
+        trackArt = ta;
         version++;
     }
 

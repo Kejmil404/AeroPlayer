@@ -12,6 +12,12 @@ final class Track {
 
     Album alb;          // nie zapisywane
     Artist art;
+    Album cover;        // wlasna okladka utworu (gdy rozni sie od okladki albumu)
+
+    /** Okladka do pokazania przy tym utworze. */
+    Album pic() {
+        return cover != null ? cover : alb;
+    }
 
     String path() {
         return Library.dirs[dir] + file;

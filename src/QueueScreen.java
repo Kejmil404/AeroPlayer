@@ -8,7 +8,7 @@ final class QueueScreen extends ListScreen {
     int count() { return Engine.count(); }
     String label(int i) { return Engine.atPos(i).title; }
     String sub(int i) { return Engine.atPos(i).who(); }
-    Album art(int i) { return Engine.atPos(i).alb; }
+    Album art(int i) { return Engine.atPos(i).pic(); }
     int marked() { return Engine.pos; }
 
     String right(int i) {

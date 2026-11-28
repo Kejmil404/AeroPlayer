@@ -209,8 +209,7 @@ final class Covers implements Runnable {
     }
 
     private static Album album(int id) {
-        Album[] al = Library.albums;
-        return id >= 0 && id < al.length ? al[id] : null;
+        return Library.artById(id);
     }
 
     private static void load(int key) {

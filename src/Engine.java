@@ -43,7 +43,7 @@ final class Engine implements PlayerListener, Runnable {
     private static final Random rnd = new Random();
 
     private static final int C_PLAY = 1, C_TOGGLE = 2, C_SEEK = 3, C_END = 4, C_NEXT = 5, C_PREV = 6,
-                             C_RESUME = 7, C_STOP = 8, C_ERRNEXT = 9;
+                             C_RESUME = 7, C_STOP = 8, C_ERRNEXT = 9, C_DETACH = 10;
 
     static void start() {
         if (thread != null) return;
@@ -104,6 +104,20 @@ final class Engine implements PlayerListener, Runnable {
     }
 
     static void toggle() { post(C_TOGGLE, 0); }
+
+    /**
+     * Zwalnia plik biezacego utworu (np. przed zapisem tagow). Zwraca true, jesli gral -
+     * wtedy po zapisie wystarczy toggle(), zeby wznowic od tego samego miejsca.
+     */
+    static boolean detach(Track t) {
+        if (current() != t || player == null) return false;
+        boolean was = state == PLAYING;
+        post(C_DETACH, 0);
+        for (int i = 0; i < 60 && player != null; i++) {
+            try { Thread.sleep(50); } catch (InterruptedException e) { }
+        }
+        return was;
+    }
     static void next() { post(C_NEXT, 0); }
     static void prev() { post(C_PREV, 0); }
     static void seekTo(long ms) { post(C_SEEK, (int) ms); }
@@ -276,6 +290,15 @@ final class Engine implements PlayerListener, Runnable {
                 if (interrupted && state == PAUSED) resume();
                 interrupted = false;
                 break;
+            case C_DETACH: {
+                long p = posMs();
+                finishListen();
+                closePlayer();
+                resumeMs = p;
+                baseMs = p;
+                state = IDLE;
+                break;
+            }
             case C_STOP:
                 finishListen();
                 closePlayer();

@@ -45,7 +45,7 @@ final class NowPlayingScreen extends Screen {
 
         // --- tlo
         Image blur = null;
-        if (Settings.blurBg && cur != null) blur = Covers.blur(cur.alb);
+        if (Settings.blurBg && cur != null) blur = Covers.blur(cur.pic());
         if (blur != null) g.drawImage(blur, 0, 0, TL);
         else bg(g);
 
@@ -89,7 +89,7 @@ final class NowPlayingScreen extends Screen {
             if (af <= 256) x = cx + dx1 * f / 256;
             else x = cx + (f < 0 ? -1 : 1) * (dx1 + (dx2 - dx1) * (af - 256) / 256);
             boolean big = af < 128;
-            Album a = t == null ? null : t.alb;
+            Album a = t == null ? null : t.pic();
             int size = big ? M : S;
             Image im = Covers.get(a, big ? Covers.MAIN : Covers.SIDE);
             Image re = Covers.get(a, big ? Covers.MAIN_R : Covers.SIDE_R);
@@ -167,7 +167,7 @@ final class NowPlayingScreen extends Screen {
         Icons.draw(g, Engine.repeat == 2 ? Icons.REPEAT1 : Icons.REPEAT, W - 12 - ms, cy - ms / 2, ms,
                    Engine.repeat > 0 ? on : off);
 
-        Theme.footer(g, "Kolejka", "Wstecz", false);
+        Theme.footer(g, "Opcje", "Wstecz", false);
     }
 
     private int absF(int o, int t256) {
@@ -175,7 +175,7 @@ final class NowPlayingScreen extends Screen {
     }
 
     private void prefetch(Track t, int kind) {
-        if (t != null) Covers.get(t.alb, kind);
+        if (t != null) Covers.get(t.pic(), kind);
     }
 
     /** Przesuniecie przewijanego tytulu (pauza - jazda - pauza). */
@@ -201,7 +201,8 @@ final class NowPlayingScreen extends Screen {
 
     boolean key(int k, int ga, boolean rep) {
         if (k == LSK) {
-            if (!rep) ui.push(new QueueScreen());
+            Track t = Engine.current();
+            if (!rep && t != null) ui.push(MenuScreen.forTrack(ui, t, true, false));
             return true;
         }
         if (ga == Canvas.LEFT || ga == Canvas.RIGHT) {

@@ -166,7 +166,7 @@ final class WrappedScreen extends Screen {
                 y += Theme.fSB.getHeight() + 6;
                 if (s.topTracks.length == 0) break;
                 Track t = s.topTracks[0];
-                y = bigCover(g, t.alb, y);
+                y = bigCover(g, t.pic(), y);
                 big(g, t.title, y, txt);
                 y += Theme.fL.getHeight() + 2;
                 small(g, t.who() + " \u00B7 " + s.topTrackPlays[0] + "\u00D7", y);
@@ -178,7 +178,7 @@ final class WrappedScreen extends Screen {
                 int max = s.topTrackPlays.length > 0 ? s.topTrackPlays[0] : 1;
                 for (int i = 0; i < s.topTracks.length; i++) {
                     Track t = s.topTracks[i];
-                    y = rankRow(g, i, t.alb, t.title, s.topTrackPlays[i] + "\u00D7",
+                    y = rankRow(g, i, t.pic(), t.title, s.topTrackPlays[i] + "\u00D7",
                                 s.topTrackPlays[i] * 1000 / Math.max(1, max), y);
                 }
                 small(g, "\u015Arodek: odtw\u00F3rz Twoje top 25", Theme.H - Theme.FTR - 14 - Theme.fS.getHeight());

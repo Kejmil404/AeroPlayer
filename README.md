@@ -16,6 +16,27 @@ Wynik: `dist/AeroPlayer.jar` + `dist/AeroPlayer.jad`.
 Po instalacji ustaw w telefonie uprawnienia aplikacji (Menedżer plików → Aplikacje → AeroPlayer → Uprawnienia):
 **Odczyt danych użytkownika** i **Zapis danych użytkownika** na „Zawsze”, bo inaczej telefon będzie pytał przy każdym pliku.
 
+## Aktualizacja
+
+Instaluj nową wersję **na starą** (bez odinstalowywania). Telefon zapyta, czy zachować dane aplikacji – wybierz **Tak**.
+Biblioteka, statystyki, kolejka i ustawienia są w RMS i zostaną. Cache okładek leży na karcie i zostaje zawsze.
+
+## Edycja tagów
+
+Lewy klawisz **Opcje** (na liście utworów, w albumie, na ekranie odtwarzania) → *Edytuj tagi utworu* albo *Edytuj cały album*.
+Edycja używa zwykłego formularza telefonu, więc piszesz normalnie, z T9 i polskimi znakami.
+
+- **MP3**: tagi są zapisywane do pliku (ID3v2.3/2.4; stare v2.2 są konwertowane do v2.3). Okładki i inne ramki zostają nietknięte.
+  Plik jest przepisywany do pliku tymczasowego i dopiero potem podmieniany, więc przy błędzie oryginał zostaje.
+  Jeśli edytujesz utwór, który właśnie gra, odtwarzanie wstrzyma się na chwilę i wróci w tym samym miejscu.
+- **M4A/AAC i inne**: zmiany są zapisywane tylko w bibliotece aplikacji (znikną po skanowaniu z „Kodowaniem tagów”).
+- *Edytuj cały album*: album, wykonawca albumu, wykonawca wszystkich utworów i rok naraz. Puste pole = bez zmian.
+
+## Okładki w „playlistach”
+
+Jeśli utwory jednego albumu mają różne osadzone okładki, każdy utwór pokazuje swoją
+(na ekranie odtwarzania, w karuzeli, na listach i w kolejce). Siatka albumów pokazuje okładkę pierwszego utworu.
+
 ## Sterowanie
 
 | Gdzie | Klawisz | Akcja |
@@ -32,6 +53,7 @@ Po instalacji ustaw w telefonie uprawnienia aplikacji (Menedżer plików → Apl
 | odtwarzanie | `1` / `3` | losowo / powtarzanie (brak → wszystkie → jeden) |
 | odtwarzanie | `4` / `6` | −10 s / +10 s |
 | odtwarzanie | `2` / `0` / `8` | kolejka / album / wykonawca |
+| listy, album, odtwarzanie | lewa miękka | Opcje (edycja tagów, przejście do albumu/wykonawcy) |
 | podsumowanie | środek | odtwórz Twoje top 25 |
 | podsumowanie | lewa miękka | ten rok ↔ cały czas |
 

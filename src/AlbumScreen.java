@@ -8,14 +8,19 @@ final class AlbumScreen extends ListScreen {
     AlbumScreen(Album a) {
         this.a = a;
         title = a.name;
+        mixed = Library.mixedArt(a);
         long total = 0;
         for (int i = 0; i < a.tracks.length; i++) total += a.tracks[i].dur;
         int y = a.tracks[0].year;
         info = (y > 0 ? y + " \u00B7 " : "") + a.tracks.length + " utw." + (total > 0 ? " \u00B7 " + Text.time(total) : "");
     }
 
+    private final boolean mixed;
+
     int count() { return a.tracks.length; }
-    boolean thumbs() { return false; }
+    /** "Playlista jako album" - kazdy utwor ma swoja okladke, wiec pokazujemy miniatury. */
+    boolean thumbs() { return mixed; }
+    Album art(int i) { return a.tracks[i].pic(); }
 
     String label(int i) {
         Track t = a.tracks[i];
@@ -41,6 +46,7 @@ final class AlbumScreen extends ListScreen {
     int rowH() {
         // gdy jakis utwor ma innego wykonawce - wiersze dwulinijkowe
         if (rh < 0) {
+            if (mixed) return rh = Theme.ROW;
             rh = Theme.MENU;
             for (int i = 0; i < a.tracks.length; i++) if (sub(i) != null) { rh = Theme.ROW - 4; break; }
         }
@@ -54,6 +60,9 @@ final class AlbumScreen extends ListScreen {
         return -1;
     }
 
+    Track optTrack(int i) { return a.tracks[i]; }
+    boolean inAlbum() { return true; }
+
     void select(int i) {
         Engine.setQueue(a.tracks, i, false);
         ui.openNowPlaying();
@@ -66,7 +75,8 @@ final class AlbumScreen extends ListScreen {
     void paintHead(Graphics g, int y) {
         int cs = Covers.SZ[Covers.GRID];
         g.drawImage(Theme.panel(Theme.W - 8, headH() - 4), 4, y + 3, TL);
-        g.drawImage(Covers.get(a, Covers.GRID), 10, y + 7, TL);
+        Album pic = mixed && sel < a.tracks.length ? a.tracks[sel].pic() : a;
+        g.drawImage(Covers.get(pic, Covers.GRID), 10, y + 7, TL);
         int tx = 10 + cs + 10, tw = Theme.W - tx - 10;
         g.setFont(Theme.fMB);
         Theme.shadowText(g, Text.fit(Theme.fMB, a.name, tw), tx, y + 10, TL, Theme.cText);

@@ -110,7 +110,7 @@ final class MetaReader {
                 if (left > 0) s.skip(left);
             }
             if (artOff >= 0 && title.length() > 0 && artist.length() > 0 && album.length() > 0
-                    && artType == 3 && track > 0) {
+                    && artType == 3 && track > 0 && year > 0) {
                 // mamy wszystko co trzeba - nie czytaj dalej (oszczedza czas skanowania)
                 break;
             }
