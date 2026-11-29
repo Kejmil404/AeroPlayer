@@ -403,6 +403,7 @@ final class Jpeg {
                 }
             }
             if ((y & 3) == 3) Thread.yield();
+            Covers.pause();
         }
         return out;
     }

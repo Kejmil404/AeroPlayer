@@ -35,7 +35,7 @@ final class ScanScreen extends Screen {
         ty += Theme.fMB.getHeight() + 6;
         g.setFont(Theme.fS);
         g.setColor(Theme.cHi);
-        String line = sc.phase == 2 ? sc.coverDone + " / " + sc.coverTotal + " album\u00F3w"
+        String line = sc.phase == 2 ? sc.coverDone + " / " + sc.coverTotal + " ok\u0142adek"
                                     : sc.found + " utwor\u00F3w";
         g.drawString(line, W / 2, ty, Graphics.TOP | Graphics.HCENTER);
         ty += Theme.fS.getHeight() + 4;

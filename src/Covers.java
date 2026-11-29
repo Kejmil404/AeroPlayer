@@ -12,6 +12,8 @@ import javax.microedition.lcdui.Image;
 final class Covers implements Runnable {
     static final int MAIN = 0, SIDE = 1, GRID = 2, LIST = 3, MAIN_R = 4, SIDE_R = 5;
     static final int[] SZ = new int[4];
+    /** Wstrzymanie ladowania na czas animacji (dekodowanie nie zabiera procesora klatkom). */
+    static volatile boolean hold;
 
     private static final Hashtable mem = new Hashtable();      // Integer -> Image
     private static final Hashtable px = new Hashtable();       // Integer -> Integer(piksele)
@@ -65,6 +67,24 @@ final class Covers implements Runnable {
         return kind >= MAIN_R ? null : placeholder(kind);
     }
 
+    /** Obrazek tylko jesli juz jest w pamieci (null = jeszcze nie; zamawia ladowanie). */
+    static Image peek(Album a, int kind) {
+        if (a == null || !a.hasArt() || none.containsKey(new Integer(a.id))) return placeholder(kind);
+        checkLib();
+        Integer k = new Integer(a.id * 8 + kind);
+        Image im = (Image) mem.get(k);
+        if (im != null) { touch(k); return im; }
+        request(k);
+        return null;
+    }
+
+    /** Czeka, dopoki trwa animacja (wolane w petlach dekodowania). */
+    static void pause() {
+        while (hold) {
+            try { Thread.sleep(30); } catch (InterruptedException e) { return; }
+        }
+    }
+
     /** Czy obrazek jest juz w pamieci (do decyzji o animacji). */
     static boolean ready(Album a, int kind) {
         if (a == null) return true;
@@ -78,7 +98,8 @@ final class Covers implements Runnable {
         if (!a.hasArt() || none.containsKey(new Integer(a.id))) return null;
         blurWant = a.id;
         wakeLoader();
-        return blurId == a.id && blurTheme == Theme.serial ? blurImg : null;
+        // do czasu przygotowania nowego tla zostaw poprzednie (bez mrugniecia)
+        return blurTheme == Theme.serial ? blurImg : null;
     }
 
     static Image placeholder(int kind) {
@@ -187,6 +208,9 @@ final class Covers implements Runnable {
                 if (queue.size() == 0 && blurWant < 0) {
                     try { queue.wait(); } catch (InterruptedException e) { }
                 }
+            }
+            pause();
+            synchronized (queue) {
                 if (blurWant >= 0) {
                     bw = blurWant;
                     blurWant = -1;
@@ -229,15 +253,21 @@ final class Covers implements Runnable {
         } else {
             p = pixels(a, true, d);
             if (p == null) { none.put(new Integer(id), Boolean.TRUE); UI.wake(); return; }
-            boolean side = kind == SIDE || kind == SIDE_R;
-            int s = side ? SZ[SIDE] : SZ[MAIN];
-            p = Img.scale(p, d[0], d[1], s, s);
-            if (side) Img.tone(p, Settings.light ? 200 : 150, Settings.light ? 40 : 0);
-            Img.glassFrame(p, s, s, Settings.gloss);
-            Image im = Image.createRGBImage(p, s, s, false);
-            Image re = Img.reflection(p, s, s, s / 5, Settings.light ? 0x70 : 0x60);
-            put(id * 8 + (side ? SIDE : MAIN), im);
-            put(id * 8 + (side ? SIDE_R : MAIN_R), re);
+            // duza i boczna wersja naraz - jeden odczyt z karty, karuzela ma od razu obie
+            for (int v = 0; v < 2; v++) {
+                boolean side = v == 1;
+                if (mem.containsKey(new Integer(id * 8 + (side ? SIDE : MAIN)))) continue;
+                int s = side ? SZ[SIDE] : SZ[MAIN];
+                int[] q = Img.scale(p, d[0], d[1], s, s);
+                if (q == p) { q = new int[p.length]; System.arraycopy(p, 0, q, 0, p.length); }
+                if (side) Img.tone(q, Settings.light ? 200 : 150, Settings.light ? 40 : 0);
+                Img.glassFrame(q, s, s, Settings.gloss);
+                Image im = Image.createRGBImage(q, s, s, false);
+                Image re = Img.reflection(q, s, s, s / 5, Settings.light ? 0x70 : 0x60);
+                put(id * 8 + (side ? SIDE : MAIN), im);
+                put(id * 8 + (side ? SIDE_R : MAIN_R), re);
+                pause();
+            }
         }
     }
 

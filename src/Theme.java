@@ -11,6 +11,9 @@ final class Theme {
     static int W, H;
     static Font fS, fSB, fM, fMB, fL;
     static int HDR, FTR, ROW, MENU;
+    // uklad ekranu odtwarzania (liczony raz, z uwzglednieniem rozmiaru czcionek telefonu)
+    static int npOb, npOs, npGap, npCy, npNotchW, npNotchD, npFloor, npTy;
+    static Font npLabel;
     static int cAccent, cAccentHi, cAccentLo, cText, cDim, cSelText, cBg;
     static int cHi;             // akcent czytelny na tle (jasny w ciemnym motywie, ciemny w jasnym)
     static int serial;          // zmienia sie przy kazdej przebudowie
@@ -55,7 +58,29 @@ final class Theme {
         ROW = Math.max(list + 6, fM.getHeight() + fS.getHeight() + 6);
         MENU = Math.max(fM.getHeight() + 12, 28);
 
-        int main = Math.min(w * 62 / 100, h * 46 / 100);
+        // --- ekran odtwarzania: od dolu - przyciski w wcieciu paska, nad nimi czas, postep, tytul
+        npNotchD = Math.max(6, FTR - 4);
+        int slant = Math.max(2, npNotchD / 3);
+        // napisy na pasku: pogrubione, a gdy nie ma miejsca - zwykle
+        npLabel = fSB;
+        if (w - 2 * (Math.max(fSB.stringWidth("Opcje"), fSB.stringWidth("Wstecz")) + 10) < 2 * (19 + 4 + 28 + slant + 3)) npLabel = fS;
+        int labels = Math.max(npLabel.stringWidth("Opcje"), npLabel.stringWidth("Wstecz")) + 10;
+        int avail = w - 2 * labels;
+        // przyciski nie moga wchodzic na napisy; moga lekko zachodzic na skosy wciecia
+        int ob = Math.min(46, w * 19 / 100);
+        while (ob > 28 && ob / 2 + 4 + ob * 3 / 4 > avail / 2 - 2) ob -= 2;
+        npOb = ob;
+        npOs = ob * 3 / 4;
+        npNotchW = Math.min(avail, w * 64 / 100);
+        int room = avail / 2 - 2 - (npOb / 2 + 4 + npOs);
+        npGap = npOb / 2 + npOs / 2 + 4 + Math.min(6, Math.max(0, room));
+        npCy = h - FTR + npNotchD - 2 - npOb / 2;
+        int timesY = npCy - npOb / 2 - 4 - fS.getHeight();
+        int py = timesY - 8;
+        npTy = py - 7 - fS.getHeight() - 1 - fMB.getHeight();
+        npFloor = npTy - 6;
+        int main = Math.min(w * 62 / 100, npFloor - HDR - 6);
+        if (main < 60) main = 60;
         Covers.SZ[Covers.MAIN] = main;
         Covers.SZ[Covers.SIDE] = main * 68 / 100;
         Covers.SZ[Covers.GRID] = (w - 8) / 3 - 12;
@@ -294,6 +319,67 @@ final class Theme {
                 }
             }
         }
+    }
+
+    /**
+     * Dolny pasek z wcieciem na srodku (pod przyciskami odtwarzacza).
+     * Ksztalt liczony raz do obrazka z przezroczystoscia.
+     */
+    static void footerNotch(Graphics g, String left, String right) {
+        int y = H - FTR;
+        String key = "notch" + W + ":" + FTR + ":" + npNotchW + ":" + npNotchD;
+        Image im = (Image) cache.get(key);
+        if (im == null) {
+            im = notchBar(W, FTR, npNotchW, npNotchD);
+            cache.put(key, im);
+        }
+        g.drawImage(im, 0, y, Graphics.TOP | Graphics.LEFT);
+        int ty = y + (FTR - fS.getHeight()) / 2;
+        int col = Settings.light ? 0x0C1A2A : 0xFFFFFF;
+        g.setFont(npLabel);
+        ty = y + (FTR - npLabel.getHeight()) / 2;
+        if (left != null) shadowText(g, left, 5, ty, Graphics.TOP | Graphics.LEFT, col);
+        if (right != null) shadowText(g, right, W - 5, ty, Graphics.TOP | Graphics.RIGHT, col);
+    }
+
+    private static Image notchBar(int w, int h, int nw, int nd) {
+        int color = Settings.light ? Img.mix(cAccent, 0xFFFFFF, 170) : Img.mix(cAccentLo, 0x000000, 120);
+        int a1 = Settings.light ? 0xC0 : 0xB0, a2 = Settings.light ? 0xE0 : 0xE0;
+        int x0 = (w - nw) / 2, x1 = x0 + nw;
+        int slant = Math.max(2, nd / 3);
+        int[] top = new int[w];
+        for (int x = 0; x < w; x++) {
+            int t = 0;
+            if (x >= x0 && x < x1) {
+                int d = Math.min(x - x0, x1 - 1 - x);
+                t = d >= slant ? nd : nd * d / slant;
+            }
+            top[x] = t;
+        }
+        int[] p = new int[w * h];
+        int gl = Settings.gloss;
+        int edge = Img.mix(color, 0xFFFFFF, 150);
+        for (int x = 0; x < w; x++) {
+            int t = top[x];
+            int hh = h - t;
+            int half = hh * 48 / 100;
+            for (int y = t; y < h; y++) {
+                int ly = y - t;
+                int a = a1 + (a2 - a1) * ly / Math.max(1, hh - 1);
+                int c = color;
+                if (gl > 0 && ly < half) {
+                    int k = (gl == 2 ? 120 : 60) * (half - ly) / Math.max(1, half);
+                    c = Img.mix(c, 0xFFFFFF, k);
+                    a = a + (255 - a) * k / 400;
+                }
+                // jasna krawedz wzdluz calego konturu (takze skosow)
+                boolean onEdge = ly == 0 || (x > 0 && top[x - 1] > y) || (x < w - 1 && top[x + 1] > y);
+                if (onEdge) { c = Img.mix(c, edge, 170); a = Math.min(255, a + 80); }
+                else if (ly == 1) c = Img.mix(c, 0xFFFFFF, 80);
+                p[y * w + x] = (a << 24) | (c & 0xFFFFFF);
+            }
+        }
+        return Image.createRGBImage(p, w, h, true);
     }
 
     static void shadowText(Graphics g, String s, int x, int y, int anchor, int col) {

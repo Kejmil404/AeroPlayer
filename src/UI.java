@@ -131,13 +131,15 @@ final class UI extends Canvas implements Runnable {
             anim = false;
             return;
         }
+        // zachowaj obszar przycinania od systemu (czesciowe przerysowanie przy animacji)
+        int cx = g.getClipX(), cy = g.getClipY(), cw = g.getClipWidth(), ch = g.getClipHeight();
         if (!s.opaque) {
             Screen b = below(s);
             if (b != null) b.paint(g);
+            g.setClip(cx, cy, cw, ch);
         }
-        g.setClip(0, 0, w, h);
         s.paint(g);
-        g.setClip(0, 0, w, h);
+        g.setClip(cx, cy, cw, ch);
         boolean ov = false;
         if (volUntil > now) {
             paintVolume(g);
@@ -185,11 +187,22 @@ final class UI extends Canvas implements Runnable {
     }
 
     public void run() {
+        Thread.currentThread().setPriority(Thread.MAX_PRIORITY);
+        boolean partial = false;
         while (true) {
             long t0 = System.currentTimeMillis();
-            if (visible && (dirty || anim)) {
+            Covers.hold = anim && visible;
+            if (visible && (dirty || anim || partial)) {
+                Screen ts = top();
+                int[] r = anim && !dirty && ts != null ? ts.dirtyRect() : null;
                 dirty = false;
-                repaint();
+                if (r != null) {
+                    repaint(r[0], r[1], r[2], r[3]);
+                    partial = true;
+                } else {
+                    repaint();
+                    partial = false;
+                }
                 serviceRepaints();
             }
             long wait;

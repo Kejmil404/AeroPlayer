@@ -16,6 +16,9 @@ abstract class Screen {
     /** true = potrzebna kolejna klatka animacji (~30 fps). */
     boolean animating() { return false; }
 
+    /** Obszar przerysowywany w klatkach animacji (null = caly ekran). */
+    int[] dirtyRect() { return null; }
+
     /** Okres odswiezania w spoczynku (ms), 0 = tylko po zdarzeniu. */
     int idleMs() { return 0; }
 

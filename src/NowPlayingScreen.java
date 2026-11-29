@@ -13,7 +13,7 @@ final class NowPlayingScreen extends Screen {
     private int shownChange = -1;
     private long animStart;
     private int animDir;
-    private static final int ANIM_MS = 240;
+    private static final int ANIM_MS = 300;
 
     private int holdDir;
     private boolean seeking;
@@ -42,6 +42,14 @@ final class NowPlayingScreen extends Screen {
             }
         }
         Track cur = Engine.current();
+        int W = Theme.W, H = Theme.H;
+        int M = Covers.SZ[Covers.MAIN], S = Covers.SZ[Covers.SIDE];
+        int floor = Theme.npFloor;
+        int cx = W / 2;
+        int dx1 = M / 2 + S / 2 - S * 45 / 100;
+        int dx2 = dx1 + S;
+        // przy animacji przerysowywany jest tylko pas z okladkami - reszte pomijamy
+        int clipY = g.getClipY(), clipB = clipY + g.getClipHeight();
 
         // --- tlo
         Image blur = null;
@@ -49,16 +57,8 @@ final class NowPlayingScreen extends Screen {
         if (blur != null) g.drawImage(blur, 0, 0, TL);
         else bg(g);
 
-        int W = Theme.W, H = Theme.H;
-        int M = Covers.SZ[Covers.MAIN], S = Covers.SZ[Covers.SIDE];
-        int coverTop = Theme.HDR + Math.max(5, (H - 320) / 6 + 6);
-        int floor = coverTop + M;
-        int cx = W / 2;
-        int dx1 = M / 2 + S / 2 - S * 45 / 100;
-        int dx2 = dx1 + S;
-
-        // dociagnij sasiednie okladki (kolejnosc: najpierw dalsze, biezaca na koncu = najwyzszy priorytet)
-        if (cur != null) {
+        // dociagnij sasiednie okladki (najpierw dalsze, biezaca na koncu = najwyzszy priorytet)
+        if (cur != null && animDir == 0) {
             prefetch(Engine.at(2), Covers.SIDE);
             prefetch(Engine.at(-2), Covers.SIDE);
             prefetch(Engine.at(1), Covers.MAIN);
@@ -71,44 +71,56 @@ final class NowPlayingScreen extends Screen {
             int lt = Theme.HDR + 4;
             view.paint(g, 6, lt, W - 12, floor + 2 - lt);
         } else {
-        // --- karuzela: kolejnosc rysowania od najdalszych
-        int[] offs = { -2, 2, -1, 1, 0 };
-        if (animDir != 0) {
-            // w trakcie animacji posortuj po odleglosci od srodka (malejaco)
-            for (int i = 0; i < offs.length; i++) {
-                for (int j = i + 1; j < offs.length; j++) {
-                    if (absF(offs[j], t256) > absF(offs[i], t256)) {
-                        int x = offs[i]; offs[i] = offs[j]; offs[j] = x;
+            // --- karuzela: kolejnosc rysowania od najdalszych
+            int[] offs = { -2, 2, -1, 1, 0 };
+            if (animDir != 0) {
+                for (int i = 0; i < offs.length; i++) {
+                    for (int j = i + 1; j < offs.length; j++) {
+                        if (absF(offs[j], t256) > absF(offs[i], t256)) {
+                            int x = offs[i]; offs[i] = offs[j]; offs[j] = x;
+                        }
                     }
                 }
             }
-        }
-        for (int k = 0; k < offs.length; k++) {
-            int o = offs[k];
-            Track t = cur == null ? null : Engine.at(o);
-            if (t == null && !(o == 0)) continue;
-            int f = o * 256 + animDir * (256 - t256);   // pozycja w slotach *256
-            if (animDir == 0 && (o == 2 || o == -2)) continue;
-            int af = f < 0 ? -f : f;
-            if (af > 2 * 256 - 20) continue;
-            int x;
-            if (af <= 256) x = cx + dx1 * f / 256;
-            else x = cx + (f < 0 ? -1 : 1) * (dx1 + (dx2 - dx1) * (af - 256) / 256);
-            boolean big = af < 128;
-            Album a = t == null ? null : t.pic();
-            int size = big ? M : S;
-            Image im = Covers.get(a, big ? Covers.MAIN : Covers.SIDE);
-            Image re = Covers.get(a, big ? Covers.MAIN_R : Covers.SIDE_R);
-            int top = floor - size;
-            if (im != null) g.drawImage(im, x - size / 2, top, TL);
-            if (re != null) g.drawImage(re, x - size / 2, floor, TL);
-        }
+            for (int k = 0; k < offs.length; k++) {
+                int o = offs[k];
+                Track t = cur == null ? null : Engine.at(o);
+                if (t == null && o != 0) continue;
+                int f = o * 256 + animDir * (256 - t256);   // pozycja w slotach *256
+                if (animDir == 0 && (o == 2 || o == -2)) continue;
+                int af = f < 0 ? -f : f;
+                if (af > 2 * 256 - 20) continue;
+                int x;
+                if (af <= 256) x = cx + dx1 * f / 256;
+                else x = cx + (f < 0 ? -1 : 1) * (dx1 + (dx2 - dx1) * (af - 256) / 256);
+                boolean big = af < 128;
+                Album a = t == null ? null : t.pic();
+                int size = big ? M : S;
+                Image im = Covers.peek(a, big ? Covers.MAIN : Covers.SIDE);
+                Image re = Covers.peek(a, big ? Covers.MAIN_R : Covers.SIDE_R);
+                if (im == null && big) {
+                    // duza jeszcze sie wczytuje - pokaz boczna, zamiast "nutki"
+                    im = Covers.peek(a, Covers.SIDE);
+                    re = Covers.peek(a, Covers.SIDE_R);
+                    size = S;
+                }
+                if (im == null) {
+                    im = Covers.placeholder(big ? Covers.MAIN : Covers.SIDE);
+                    re = Covers.placeholder(big ? Covers.MAIN_R : Covers.SIDE_R);
+                    size = big ? M : S;
+                }
+                int top = floor - size;
+                g.drawImage(im, x - size / 2, top, TL);
+                if (re != null) g.drawImage(re, x - size / 2, floor, TL);
+            }
         }
 
-        Theme.header(g, "Teraz odtwarzane", Engine.count() > 0 ? (Engine.pos + 1) + "/" + Engine.count() : null);
+        if (clipY < Theme.HDR) {
+            Theme.header(g, "Teraz odtwarzane", Engine.count() > 0 ? (Engine.pos + 1) + "/" + Engine.count() : null);
+        }
 
         // --- tytul / wykonawca
-        int ty = floor + 6;
+        int ty = Theme.npTy;
         int col = Settings.light ? 0x0C1A2A : 0xFFFFFF;
         if (cur != null) {
             if (mqTrack != cur) { mqTrack = cur; mqStart = now; }
@@ -120,9 +132,10 @@ final class NowPlayingScreen extends Screen {
                 Theme.shadowText(g, Text.fit(Theme.fMB, title, avail), cx, ty, Graphics.TOP | Graphics.HCENTER, col);
             } else {
                 int off = marquee(now, tw - avail + 12);
-                g.setClip(10, ty, avail, Theme.fMB.getHeight() + 1);
+                int ox = g.getClipX(), oy = g.getClipY(), ow = g.getClipWidth(), oh = g.getClipHeight();
+                g.clipRect(10, ty, avail, Theme.fMB.getHeight() + 1);
                 Theme.shadowText(g, title, 10 - off, ty, TL, col);
-                g.setClip(0, 0, W, H);
+                g.setClip(ox, oy, ow, oh);
             }
             g.setFont(Theme.fS);
             String sub = cur.who() + (cur.alb != null ? "  \u2014  " + cur.alb.name : "");
@@ -135,52 +148,55 @@ final class NowPlayingScreen extends Screen {
         }
 
         // --- postep
-        int py = ty + Theme.fMB.getHeight() + Theme.fS.getHeight() + 7;
+        int py = ty + Theme.fMB.getHeight() + 1 + Theme.fS.getHeight() + 7;
+        if (clipB <= py) return;
         long d = Engine.durMs > 0 ? Engine.durMs : (cur != null ? cur.dur : 0);
         long p = seeking ? seekMs : Engine.posMs();
         int pm = d > 0 ? (int) Math.min(1000, p * 1000 / d) : 0;
-        Theme.progress(g, 14, py, W - 28, 6, pm);
+        // losowo / powtarzanie po bokach paska postepu
+        int ms = Math.max(10, Theme.fS.getHeight() - 4);
+        int on = Theme.cHi;
+        int off = Settings.light ? 0x8090A0 : 0x7080A0;
+        Icons.draw(g, Icons.SHUFFLE, 10, py + 3 - ms / 2, ms, Engine.shuffle ? on : off);
+        Icons.draw(g, Engine.repeat == 2 ? Icons.REPEAT1 : Icons.REPEAT, W - 10 - ms, py + 3 - ms / 2, ms,
+                   Engine.repeat > 0 ? on : off);
+        Theme.progress(g, 16 + ms, py, W - 32 - 2 * ms, 6, pm);
         g.setFont(Theme.fS);
         g.setColor(Settings.light ? Theme.cDim : 0xD8E4F0);
-        g.drawString(Text.time(p), 14, py + 8, TL);
-        g.drawString(d > 0 ? "-" + Text.time(Math.max(0, d - p)) : "--:--", W - 14, py + 8, Graphics.TOP | Graphics.RIGHT);
+        g.drawString(Text.time(p), 16 + ms, py + 8, TL);
+        g.drawString(d > 0 ? "-" + Text.time(Math.max(0, d - p)) : "--:--", W - 16 - ms, py + 8, Graphics.TOP | Graphics.RIGHT);
         if (Engine.state == Engine.LOADING) {
             g.drawString("\u2026", cx, py + 8, Graphics.TOP | Graphics.HCENTER);
         } else if (Engine.error != null) {
             g.setColor(0xFF8080);
             g.drawString(Text.fit(Theme.fS, Engine.error, W / 2), cx, py + 8, Graphics.TOP | Graphics.HCENTER);
+        } else if (cur != null && Lyrics.has(cur)) {
+            g.setColor(Settings.light ? Theme.cDim : 0xB8C8D8);
+            g.drawString(view != null ? "# ok\u0142adka" : "# tekst", cx, py + 8, Graphics.TOP | Graphics.HCENTER);
         }
 
-        // --- przyciski
-        int ob = Math.min(46, W * 19 / 100), os = ob * 3 / 4;
-        int cy = H - Theme.FTR - ob / 2 - 6;
-        int minCy = py + 8 + Theme.fS.getHeight() + ob / 2 + 2;
-        if (cy < minCy) cy = minCy;
+        // --- pasek z wcieciem i przyciski w wcieciu
+        Theme.footerNotch(g, "Opcje", "Wstecz");
+        int ob = Theme.npOb, os = Theme.npOs, gap = Theme.npGap;
+        int cy = Theme.npCy;
         boolean playing = Engine.state == Engine.PLAYING;
-        g.drawImage(Theme.orb(ob, Theme.cAccent), cx - ob / 2, cy - ob / 2, TL);
-        int is = ob * 2 / 5;
-        Icons.draw(g, playing ? Icons.PAUSE : Icons.PLAY, cx - is / 2 + (playing ? 0 : 2), cy - is / 2, is, 0xFFFFFF);
-        int gap = ob / 2 + os / 2 + 10;
         int dim = Settings.light ? 0xB8C4D0 : 0x404A58;
         g.drawImage(Theme.orb(os, Img.mix(Theme.cAccent, dim, 150)), cx - gap - os / 2, cy - os / 2, TL);
         g.drawImage(Theme.orb(os, Img.mix(Theme.cAccent, dim, 150)), cx + gap - os / 2, cy - os / 2, TL);
+        g.drawImage(Theme.orb(ob, Theme.cAccent), cx - ob / 2, cy - ob / 2, TL);
+        int is = ob * 2 / 5;
+        Icons.draw(g, playing ? Icons.PAUSE : Icons.PLAY, cx - is / 2 + (playing ? 0 : 2), cy - is / 2, is, 0xFFFFFF);
         int ss = os * 2 / 5;
         Icons.draw(g, Icons.PREV, cx - gap - ss / 2, cy - ss / 2, ss, 0xFFFFFF);
         Icons.draw(g, Icons.NEXT, cx + gap - ss / 2, cy - ss / 2, ss, 0xFFFFFF);
-        int ms = Math.max(10, os / 3);
-        int on = Theme.cHi;
-        int off = Settings.light ? 0x8090A0 : 0x7080A0;
-        Icons.draw(g, Icons.SHUFFLE, 12, cy - ms / 2, ms, Engine.shuffle ? on : off);
-        Icons.draw(g, Engine.repeat == 2 ? Icons.REPEAT1 : Icons.REPEAT, W - 12 - ms, cy - ms / 2, ms,
-                   Engine.repeat > 0 ? on : off);
+    }
 
-        Theme.footer(g, "Opcje", "Wstecz", false);
-        if (cur != null && Lyrics.has(cur)) {
-            g.setFont(Theme.fS);
-            g.setColor(Settings.light ? Theme.cDim : 0xC8D8E8);
-            g.drawString(view != null ? "# ok\u0142adka" : "# tekst", W / 2, H - Theme.FTR + (Theme.FTR - Theme.fS.getHeight()) / 2,
-                         Graphics.TOP | Graphics.HCENTER);
-        }
+    /** W trakcie animacji karuzeli przerysowujemy tylko pas z okladkami i tytulem. */
+    int[] dirtyRect() {
+        if (animDir == 0) return null;
+        int top = Theme.HDR;
+        int bottom = Theme.npTy + Theme.fMB.getHeight() + Theme.fS.getHeight() + 3;
+        return new int[] { 0, top, Theme.W, bottom - top };
     }
 
     private int absF(int o, int t256) {
@@ -256,6 +272,9 @@ final class NowPlayingScreen extends Screen {
             Track t = Engine.current();
             if (!rep && t != null) {
                 MenuScreen m = MenuScreen.forTrack(ui, t, true, false);
+                m.add("Korektor", new Runnable() {
+                    public void run() { ui.push(new EqScreen()); }
+                });
                 if (Lyrics.has(t)) {
                     m.add(lyricsShown() ? "Poka\u017C ok\u0142adk\u0119" : "Poka\u017C tekst", new Runnable() {
                         public void run() { toggleLyrics(); }

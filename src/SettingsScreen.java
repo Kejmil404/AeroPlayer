@@ -3,8 +3,8 @@ import javax.microedition.lcdui.Graphics;
 
 /** Ustawienia: kolor i styl motywu, efekty, kodowanie tagow, folder muzyki, cache. */
 final class SettingsScreen extends ListScreen {
-    private static final int COLOR = 0, STYLE = 1, GLOSS = 2, ANIM = 3, BLUR = 4, ENC = 5, FOLDER = 6,
-                             SCAN = 7, CACHE = 8, CLEAR = 9, RESET = 10, ABOUT = 11, N = 12;
+    private static final int COLOR = 0, STYLE = 1, GLOSS = 2, ANIM = 3, BLUR = 4, EQ = 5, ENC = 6, FOLDER = 7,
+                             SCAN = 8, CACHE = 9, CLEAR = 10, RESET = 11, ABOUT = 12, N = 13;
     private boolean themeDirty, encChanged;
 
     SettingsScreen() {
@@ -21,6 +21,7 @@ final class SettingsScreen extends ListScreen {
             case GLOSS: return "Po\u0142ysk";
             case ANIM: return "Animacje";
             case BLUR: return "T\u0142o z ok\u0142adki";
+            case EQ: return "Korektor";
             case ENC: return "Kodowanie tag\u00F3w";
             case FOLDER: return "Folder muzyki";
             case SCAN: return "Skanuj bibliotek\u0119";
@@ -39,6 +40,7 @@ final class SettingsScreen extends ListScreen {
             case GLOSS: return Settings.gloss == 0 ? "\u2039 Brak \u203A" : (Settings.gloss == 1 ? "\u2039 Delikatny \u203A" : "\u2039 Mocny \u203A");
             case ANIM: return Settings.anim ? "\u2039 W\u0142\u0105czone \u203A" : "\u2039 Wy\u0142\u0105czone (szybciej) \u203A";
             case BLUR: return Settings.blurBg ? "\u2039 W\u0142\u0105czone \u203A" : "\u2039 Wy\u0142\u0105czone \u203A";
+            case EQ: return (Settings.eqOn ? "W\u0142\u0105czony: " : "Wy\u0142\u0105czony: ") + Eq.NAMES[Math.max(0, Math.min(Eq.CUSTOM, Settings.eqPreset))];
             case ENC: return (Settings.cp1250 ? "\u2039 Windows-1250 (PL) \u203A" : "\u2039 ISO-8859-1 \u203A") + (encChanged ? " \u2013 zeskanuj" : "");
             case FOLDER: return Settings.musicRoot.length() == 0 ? "Wszystkie pami\u0119ci" : Settings.musicRoot;
             case SCAN: return Library.tracks.length + " utwor\u00F3w, " + Library.albums.length + " album\u00F3w";
@@ -60,6 +62,7 @@ final class SettingsScreen extends ListScreen {
             case COLOR: case STYLE: case GLOSS: return Icons.GEAR;
             case ANIM: case BLUR: return Icons.NOW;
             case ENC: return Icons.LIST;
+            case EQ: return Icons.STATS;
             case FOLDER: return Icons.FOLDER;
             case SCAN: return Icons.SCAN;
             case CACHE: case CLEAR: return Icons.ALBUM;
@@ -159,6 +162,9 @@ final class SettingsScreen extends ListScreen {
                 key(0, Canvas.RIGHT, false);
                 keyUp(0, Canvas.RIGHT, 0);
                 break;
+            case EQ:
+                ui.push(new EqScreen());
+                break;
             case FOLDER:
                 ui.push(new FolderScreen(null));
                 break;
@@ -185,7 +191,9 @@ final class SettingsScreen extends ListScreen {
             case ABOUT:
                 ui.push(new ConfirmScreen("AeroPlayer 1.0\nOdtwarzacz muzyki J2ME.\n\nPami\u0119\u0107: "
                         + (Runtime.getRuntime().freeMemory() / 1024) + " / " + (Runtime.getRuntime().totalMemory() / 1024)
-                        + " KB\nOstatni klawisz: " + UI.lastKey, null));
+                        + " KB\nOstatni klawisz: " + UI.lastKey
+                        + "\nKorektor: " + Eq.info
+                        + (Eq.controls.length() > 0 ? "\nKontrolki: " + Eq.controls : ""), null));
                 break;
         }
     }

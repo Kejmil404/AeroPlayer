@@ -32,6 +32,16 @@ Edycja używa zwykłego formularza telefonu, więc piszesz normalnie, z T9 i pol
 - **M4A/AAC i inne**: zmiany są zapisywane tylko w bibliotece aplikacji (znikną po skanowaniu z „Kodowaniem tagów”).
 - *Edytuj cały album*: album, wykonawca albumu, wykonawca wszystkich utworów i rok naraz. Puste pole = bez zmian.
 
+## Korektor
+
+Ustawienia → Korektor (albo Opcje na ekranie odtwarzania). Gotowe ustawienia (Bas, Rock, Pop, Jazz…) albo własne 5 pasm
+(60 Hz – 14 kHz, ±12 dB). Lewo/prawo – wybór, góra/dół – zmiana, środek – włącz/wyłącz, `0` – płasko.
+
+Dźwięk dekoduje sprzęt telefonu, więc korektor działa przez korektor telefonu (JSR-234 / AMMS `EqualizerControl`).
+Telefony Sony Ericsson od JP-8 mają AMMS. Jeśli konkretny model nie udostępnia korektora aplikacjom Java,
+ekran korektora to napisze, a w „O programie” widać, jakie kontrolki ma odtwarzacz.
+Do zbudowania potrzebny jest `jsr234.jar` z WTK (`~/wtk252/lib`); bez niego `build.sh` zbuduje wersję bez korektora.
+
 ## Teksty piosenek
 
 Obsługiwane formaty:

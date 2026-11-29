@@ -246,6 +246,7 @@ final class Img {
                 row[x] = c;
             }
             g.drawRGB(row, 0, W, 0, y, W, 1, false);
+            if ((y & 15) == 0) Covers.pause();
         }
         return im;
     }

@@ -68,10 +68,12 @@ final class Scanner implements Runnable {
             // ---- faza 2: okladki
             phase = 2;
             Album[] al = Library.albums;
-            coverTotal = al.length;
-            for (int i = 0; i < al.length && !cancel && !skipCovers; i++) {
-                current = al[i].name;
-                Covers.prepare(al[i]);
+            Album[] ta = Library.trackArt;   // wlasne okladki utworow ("playlisty")
+            coverTotal = al.length + ta.length;
+            for (int i = 0; i < coverTotal && !cancel && !skipCovers; i++) {
+                Album a = i < al.length ? al[i] : ta[i - al.length];
+                current = a.name;
+                Covers.prepare(a);
                 coverDone = i + 1;
                 Thread.yield();
             }

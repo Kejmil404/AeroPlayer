@@ -325,6 +325,7 @@ final class Engine implements PlayerListener, Runnable {
             pl.realize();
             pl.prefetch();
             player = pl;
+            Eq.attach(pl);
             try {
                 vol = (VolumeControl) pl.getControl("VolumeControl");
                 if (vol != null) vol.setLevel(volume);
@@ -398,6 +399,7 @@ final class Engine implements PlayerListener, Runnable {
         Player p = player;
         player = null;
         vol = null;
+        Eq.detach();
         if (p != null) {
             try { p.removePlayerListener(I); } catch (Throwable t) { }
             try { p.stop(); } catch (Throwable t) { }

@@ -7,16 +7,24 @@ JAVA_HOME=${JAVA_HOME:-/usr/lib/jvm/java-8-openjdk-amd64}
 WTK=${WTK:-$HOME/wtk252}
 LIB=$WTK/lib
 CP=$LIB/cldcapi11.jar:$LIB/midpapi20.jar:$LIB/jsr75.jar:$LIB/mmapi.jar
+# korektor (JSR-234); w telefonie bez AMMS klasa AmmsEq po prostu sie nie zaladuje
+SRC=$(ls src/*.java)
+if [ -f "$LIB/jsr234.jar" ]; then
+    CP=$CP:$LIB/jsr234.jar
+else
+    echo "Uwaga: brak $LIB/jsr234.jar - buduje bez korektora" >&2
+    SRC=$(ls src/*.java | grep -v AmmsEq.java)
+fi
 
 NAME=AeroPlayer
-VERSION=1.2.0
+VERSION=1.3.0
 
 rm -rf build
 mkdir -p build/classes build/preverified dist
 
 echo "[1/4] Kompilacja..."
 "$JAVA_HOME/bin/javac" -nowarn -source 1.3 -target 1.3 -encoding UTF-8 \
-    -bootclasspath "$CP" -d build/classes src/*.java
+    -bootclasspath "$CP" -d build/classes $SRC
 
 echo "[2/4] Preweryfikacja..."
 "$WTK/bin/preverify" -classpath "$CP" -d build/preverified build/classes

@@ -18,6 +18,9 @@ final class Settings {
     static String musicRoot = "";  // "" = wszystkie pamieci
     static String cacheRoot = "";  // katalog cache okladek
     static boolean coverCache = true;
+    static boolean eqOn;
+    static int eqPreset;
+    static int[] eqCustom = new int[5];   // dB dla 5 pasm
 
     private static final String STORE = "ap_set";
     private static final int VER = 2;
@@ -40,6 +43,12 @@ final class Settings {
             musicRoot = in.readUTF();
             cacheRoot = in.readUTF();
             coverCache = in.readBoolean();
+            // pola dopisane w 1.3 - starsze zapisy ich nie maja (EOF = wartosci domyslne)
+            try {
+                eqOn = in.readBoolean();
+                eqPreset = in.readInt();
+                for (int i = 0; i < 5; i++) eqCustom[i] = in.readInt();
+            } catch (Throwable t) { }
         } catch (Throwable t) {
         } finally {
             if (rs != null) try { rs.closeRecordStore(); } catch (Throwable t) { }
@@ -64,6 +73,9 @@ final class Settings {
             o.writeUTF(musicRoot);
             o.writeUTF(cacheRoot);
             o.writeBoolean(coverCache);
+            o.writeBoolean(eqOn);
+            o.writeInt(eqPreset);
+            for (int i = 0; i < 5; i++) o.writeInt(eqCustom[i]);
             o.flush();
             byte[] b = bo.toByteArray();
             rs = RecordStore.openRecordStore(STORE, true);
