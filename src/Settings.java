@@ -21,6 +21,7 @@ final class Settings {
     static boolean eqOn;
     static int eqPreset;
     static int[] eqCustom = new int[5];   // dB dla 5 pasm
+    static boolean autoPause = true;      // pauza po odlaczeniu sluchawek
 
     private static final String STORE = "ap_set";
     private static final int VER = 2;
@@ -48,6 +49,7 @@ final class Settings {
                 eqOn = in.readBoolean();
                 eqPreset = in.readInt();
                 for (int i = 0; i < 5; i++) eqCustom[i] = in.readInt();
+                autoPause = in.readBoolean();
             } catch (Throwable t) { }
         } catch (Throwable t) {
         } finally {
@@ -76,6 +78,7 @@ final class Settings {
             o.writeBoolean(eqOn);
             o.writeInt(eqPreset);
             for (int i = 0; i < 5; i++) o.writeInt(eqCustom[i]);
+            o.writeBoolean(autoPause);
             o.flush();
             byte[] b = bo.toByteArray();
             rs = RecordStore.openRecordStore(STORE, true);

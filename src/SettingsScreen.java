@@ -3,8 +3,8 @@ import javax.microedition.lcdui.Graphics;
 
 /** Ustawienia: kolor i styl motywu, efekty, kodowanie tagow, folder muzyki, cache. */
 final class SettingsScreen extends ListScreen {
-    private static final int COLOR = 0, STYLE = 1, GLOSS = 2, ANIM = 3, BLUR = 4, EQ = 5, ENC = 6, FOLDER = 7,
-                             SCAN = 8, CACHE = 9, CLEAR = 10, RESET = 11, ABOUT = 12, N = 13;
+    private static final int COLOR = 0, STYLE = 1, GLOSS = 2, ANIM = 3, BLUR = 4, EQ = 5, HEAD = 6, ENC = 7, FOLDER = 8,
+                             SCAN = 9, CACHE = 10, CLEAR = 11, RESET = 12, ABOUT = 13, N = 14;
     private boolean themeDirty, encChanged;
 
     SettingsScreen() {
@@ -22,6 +22,7 @@ final class SettingsScreen extends ListScreen {
             case ANIM: return "Animacje";
             case BLUR: return "T\u0142o z ok\u0142adki";
             case EQ: return "Korektor";
+            case HEAD: return "S\u0142uchawki";
             case ENC: return "Kodowanie tag\u00F3w";
             case FOLDER: return "Folder muzyki";
             case SCAN: return "Skanuj bibliotek\u0119";
@@ -41,6 +42,7 @@ final class SettingsScreen extends ListScreen {
             case ANIM: return Settings.anim ? "\u2039 W\u0142\u0105czone \u203A" : "\u2039 Wy\u0142\u0105czone (szybciej) \u203A";
             case BLUR: return Settings.blurBg ? "\u2039 W\u0142\u0105czone \u203A" : "\u2039 Wy\u0142\u0105czone \u203A";
             case EQ: return (Settings.eqOn ? "W\u0142\u0105czony: " : "Wy\u0142\u0105czony: ") + Eq.NAMES[Math.max(0, Math.min(Eq.CUSTOM, Settings.eqPreset))];
+            case HEAD: return (Settings.autoPause ? "\u2039 Pauza po od\u0142\u0105czeniu \u203A" : "\u2039 Bez pauzy \u203A") + "  (\u015brodek: test)";
             case ENC: return (Settings.cp1250 ? "\u2039 Windows-1250 (PL) \u203A" : "\u2039 ISO-8859-1 \u203A") + (encChanged ? " \u2013 zeskanuj" : "");
             case FOLDER: return Settings.musicRoot.length() == 0 ? "Wszystkie pami\u0119ci" : Settings.musicRoot;
             case SCAN: return Library.tracks.length + " utwor\u00F3w, " + Library.albums.length + " album\u00F3w";
@@ -63,6 +65,7 @@ final class SettingsScreen extends ListScreen {
             case ANIM: case BLUR: return Icons.NOW;
             case ENC: return Icons.LIST;
             case EQ: return Icons.STATS;
+            case HEAD: return Icons.NOW;
             case FOLDER: return Icons.FOLDER;
             case SCAN: return Icons.SCAN;
             case CACHE: case CLEAR: return Icons.ALBUM;
@@ -129,6 +132,9 @@ final class SettingsScreen extends ListScreen {
                 case BLUR:
                     if (!rep) Settings.blurBg = !Settings.blurBg;
                     return true;
+                case HEAD:
+                    if (!rep) Settings.autoPause = !Settings.autoPause;
+                    return true;
                 case ENC:
                     if (!rep) {
                         Settings.cp1250 = !Settings.cp1250;
@@ -164,6 +170,9 @@ final class SettingsScreen extends ListScreen {
                 break;
             case EQ:
                 ui.push(new EqScreen());
+                break;
+            case HEAD:
+                ui.push(new HeadsetScreen());
                 break;
             case FOLDER:
                 ui.push(new FolderScreen(null));

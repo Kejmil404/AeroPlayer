@@ -42,6 +42,16 @@ Telefony Sony Ericsson od JP-8 mają AMMS. Jeśli konkretny model nie udostępni
 ekran korektora to napisze, a w „O programie” widać, jakie kontrolki ma odtwarzacz.
 Do zbudowania potrzebny jest `jsr234.jar` z WTK (`~/wtk252/lib`); bez niego `build.sh` zbuduje wersję bez korektora.
 
+## Pauza po odłączeniu słuchawek
+
+Ustawienia → Słuchawki (lewo/prawo włącza/wyłącza, środek otwiera **Test słuchawek**).
+Java na telefonach nie ma standardowej informacji „słuchawki podłączone”, więc aplikacja reaguje na to,
+co telefon zgłosi: zatrzymanie odtwarzacza przez system, zdarzenia odtwarzacza dotyczące wyjścia audio
+oraz zmiany czujników JSR-256 (jeśli telefon wystawia tak akcesoria). Ekran testu pokazuje dziennik
+tych zdarzeń – odłącz i podłącz słuchawki (przewodowe i Bluetooth) i sprawdź, co się pojawi.
+Czujniki wymagają `jsr256.jar` z Sony Ericsson SDK (`JSR256_JAR=/sciezka/jsr256.jar ./build.sh`);
+bez niego aplikacja zbuduje się bez tej części.
+
 ## Teksty piosenek
 
 Obsługiwane formaty:

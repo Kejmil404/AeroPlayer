@@ -34,6 +34,7 @@ public class AeroPlayer extends MIDlet {
                 Lyrics.load();
                 Covers.start();
                 Engine.start();
+                HeadsetWatch.start();
                 Engine.restoreState();
                 ui.root(new HomeScreen());
                 if (Library.tracks.length == 0) ui.push(new ScanScreen(false));

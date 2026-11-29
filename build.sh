@@ -8,16 +8,28 @@ WTK=${WTK:-$HOME/wtk252}
 LIB=$WTK/lib
 CP=$LIB/cldcapi11.jar:$LIB/midpapi20.jar:$LIB/jsr75.jar:$LIB/mmapi.jar
 # korektor (JSR-234); w telefonie bez AMMS klasa AmmsEq po prostu sie nie zaladuje
-SRC=$(ls src/*.java)
+SKIP=""
 if [ -f "$LIB/jsr234.jar" ]; then
     CP=$CP:$LIB/jsr234.jar
 else
     echo "Uwaga: brak $LIB/jsr234.jar - buduje bez korektora" >&2
-    SRC=$(ls src/*.java | grep -v AmmsEq.java)
+    SKIP="$SKIP AmmsEq.java"
 fi
+# czujniki (JSR-256) - opcjonalne, do wykrywania odlaczenia sluchawek; jar z Sony Ericsson SDK
+JSR256=${JSR256_JAR:-$(ls "$LIB"/jsr256*.jar 2>/dev/null | head -1)}
+if [ -n "$JSR256" ] && [ -f "$JSR256" ]; then
+    CP=$CP:$JSR256
+else
+    echo "Uwaga: brak jsr256.jar (ustaw JSR256_JAR=...) - buduje bez czujnikow" >&2
+    SKIP="$SKIP SensorProbe.java"
+fi
+SRC=""
+for f in src/*.java; do
+    case " $SKIP " in *" $(basename "$f") "*) ;; *) SRC="$SRC $f" ;; esac
+done
 
 NAME=AeroPlayer
-VERSION=1.3.0
+VERSION=1.4.0
 
 rm -rf build
 mkdir -p build/classes build/preverified dist

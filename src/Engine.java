@@ -409,6 +409,7 @@ final class Engine implements PlayerListener, Runnable {
 
     public void playerUpdate(Player p, String ev, Object data) {
         if (p != player) return;
+        HeadsetWatch.playerEvent(ev, data);
         if (ev == PlayerListener.END_OF_MEDIA || END_OF_MEDIA.equals(ev)) {
             post(C_END, 0);
         } else if (DEVICE_UNAVAILABLE.equals(ev)) {
