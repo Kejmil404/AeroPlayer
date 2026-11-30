@@ -258,6 +258,8 @@ final class UI extends Canvas implements Runnable {
         lastKey = k;
         // klawisze glosnosci Sony Ericsson
         if (k == -36 || k == -37) {
+            // glosnosc systemowa: nie przejmujemy klawiszy - niech obsluzy je telefon
+            if (Settings.sysVolume) return;
             Engine.setVolume(Engine.volume + (k == -36 ? 5 : -5));
             showVolume();
             return;

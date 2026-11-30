@@ -34,6 +34,7 @@ public class AeroPlayer extends MIDlet {
                 Lyrics.load();
                 Covers.start();
                 Engine.start();
+                startBacklightKeeper();
                 HeadsetWatch.start();
                 Engine.restoreState();
                 ui.root(new HomeScreen());
@@ -59,6 +60,32 @@ public class AeroPlayer extends MIDlet {
     void exit() {
         shutdown();
         notifyDestroyed();
+    }
+
+    /**
+     * Ekran nie gasnie, gdy wyswietlany jest tekst piosenki: co kilka sekund odswiezamy
+     * podswietlenie (Display.flashBacklight - standard MIDP 2.0, Sony Ericsson trzyma
+     * wtedy ekran wlaczony).
+     */
+    private void startBacklightKeeper() {
+        Thread t = new Thread(new Runnable() {
+            public void run() {
+                boolean was = false;
+                while (true) {
+                    boolean want = false;
+                    try {
+                        Screen s = ui.top();
+                        want = ui.isShown() && s instanceof NowPlayingScreen && ((NowPlayingScreen) s).lyricsShown();
+                        if (want) display.flashBacklight(12000);
+                        else if (was) display.flashBacklight(0);
+                    } catch (Throwable e) { }
+                    was = want;
+                    try { Thread.sleep(want ? 5000 : 2000); } catch (InterruptedException e) { }
+                }
+            }
+        });
+        t.setPriority(Thread.MIN_PRIORITY);
+        t.start();
     }
 
     /** Pokazuje natywny ekran (np. formularz edycji) albo wraca do plotna (d == null). */

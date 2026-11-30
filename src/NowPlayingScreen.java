@@ -310,6 +310,10 @@ final class NowPlayingScreen extends Screen {
             return true;
         }
         if (ga == Canvas.UP || ga == Canvas.DOWN) {
+            if (Settings.sysVolume) {
+                if (!rep) ui.toast("G\u0142o\u015Bno\u015B\u0107: przyciski z boku telefonu");
+                return true;
+            }
             Engine.setVolume(Engine.volume + (ga == Canvas.UP ? 5 : -5));
             ui.showVolume();
             return true;

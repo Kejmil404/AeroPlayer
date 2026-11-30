@@ -32,6 +32,14 @@ Edycja używa zwykłego formularza telefonu, więc piszesz normalnie, z T9 i pol
 - **M4A/AAC i inne**: zmiany są zapisywane tylko w bibliotece aplikacji (znikną po skanowaniu z „Kodowaniem tagów”).
 - *Edytuj cały album*: album, wykonawca albumu, wykonawca wszystkich utworów i rok naraz. Puste pole = bez zmian.
 
+## Głośność i ekran
+
+- **Ustawienia → Głośność → Tylko telefonu** (domyślnie): odtwarzacz gra na 100%, a o głośności decyduje
+  wyłącznie telefon – jedna głośność zamiast dwóch. Aplikacja nie przechwytuje wtedy klawiszy głośności.
+- **Własna w aplikacji**: poprzednie zachowanie (klawisze głośności i góra/dół na ekranie odtwarzania
+  zmieniają głośność samej aplikacji).
+- Gdy na ekranie odtwarzania jest tekst piosenki, ekran nie gaśnie (podświetlenie jest odświeżane co kilka sekund).
+
 ## Korektor
 
 Ustawienia → Korektor (albo Opcje na ekranie odtwarzania). Gotowe ustawienia (Bas, Rock, Pop, Jazz…) albo własne 5 pasm
@@ -82,7 +90,7 @@ Jeśli utwory jednego albumu mają różne osadzone okładki, każdy utwór poka
 |---|---|---|
 | wszędzie | `*` | pauza / odtwarzanie |
 | poza odtwarzaniem | `#` | ekran odtwarzania |
-| wszędzie | klawisze głośności | głośność |
+| wszędzie | klawisze głośności | głośność telefonu (albo własna aplikacji – Ustawienia → Głośność) |
 | listy | `2`–`9` | skok do litery (jak T9, kolejne naciśnięcia = następna pozycja) |
 | listy | lewo / prawo | strona w górę / w dół |
 | odtwarzanie | środek / `5` | pauza |

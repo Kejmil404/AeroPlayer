@@ -127,7 +127,12 @@ final class Engine implements PlayerListener, Runnable {
         if (v > 100) v = 100;
         volume = v;
         Settings.volume = v;
-        try { if (vol != null) vol.setLevel(v); } catch (Throwable t) { }
+        applyVolume();
+    }
+
+    /** W trybie glosnosci systemowej odtwarzacz gra na 100%, a o glosnosci decyduje tylko telefon. */
+    static void applyVolume() {
+        try { if (vol != null) vol.setLevel(Settings.sysVolume ? 100 : volume); } catch (Throwable t) { }
     }
 
     static synchronized void setShuffle(boolean on) {
@@ -328,7 +333,7 @@ final class Engine implements PlayerListener, Runnable {
             Eq.attach(pl);
             try {
                 vol = (VolumeControl) pl.getControl("VolumeControl");
-                if (vol != null) vol.setLevel(volume);
+                applyVolume();
             } catch (Throwable e) { vol = null; }
             long d = pl.getDuration();
             if (d > 0) {
