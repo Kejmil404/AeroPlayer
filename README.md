@@ -76,6 +76,15 @@ Dopasowanie do utworu, po kolei:
 2. tytuł i wykonawca z `metadata` w pliku (albo `[ar:]`/`[ti:]` w LRC) = tagi utworu,
 3. nazwa pliku z lrc.red (`Wykonawca_-_Tytuł`, gdzie polskie litery i spacje są zamienione na `_`).
 
+**Pobieranie hurtem** (na komputerze, przy karcie podłączonej przez USB) – `tools/lyrics_fetch.py`
+pobiera teksty z LRCLIB (z tej samej bazy korzysta lrc.red):
+```
+pip install mutagen
+python3 tools/lyrics_fetch.py "/media/$USER/<karta>/Music"          # cała muzyka: tekst obok każdego utworu
+python3 tools/lyrics_fetch.py --album "Fisz" "Polepione Dźwięki" -o Teksty   # album po nazwie
+```
+Już pobrane teksty są pomijane (`--force` pobiera ponownie, `--dry-run` tylko pokazuje).
+
 Na ekranie odtwarzania `#` (albo Opcje → Pokaż tekst) przełącza okładkę na tekst.
 W trybie tekstu góra/dół przewijają (głośność wtedy tylko klawiszami z boku), a po 5 s tekst wraca do bieżącej linii.
 
