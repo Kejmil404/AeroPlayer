@@ -76,11 +76,13 @@ public class AeroPlayer extends MIDlet {
                     try {
                         Screen s = ui.top();
                         want = ui.isShown() && s instanceof NowPlayingScreen && ((NowPlayingScreen) s).lyricsShown();
-                        if (want) display.flashBacklight(12000);
-                        else if (was) display.flashBacklight(0);
+                        // tylko przy zmianie stanu: Sony Ericsson przy kazdym wywolaniu
+                        // "mrugal" ekranem, wiec jedno dlugie wlaczenie i jedno wylaczenie
+                        if (want && !was) display.flashBacklight(Integer.MAX_VALUE);
+                        else if (!want && was) display.flashBacklight(0);
                     } catch (Throwable e) { }
                     was = want;
-                    try { Thread.sleep(want ? 5000 : 2000); } catch (InterruptedException e) { }
+                    try { Thread.sleep(1000); } catch (InterruptedException e) { }
                 }
             }
         });

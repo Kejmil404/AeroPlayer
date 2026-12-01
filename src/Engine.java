@@ -348,6 +348,7 @@ final class Engine implements PlayerListener, Runnable {
             baseMs = startMs;
             if (play) {
                 pl.start();
+                Eq.applyAfterStart();
                 state = PLAYING;
                 baseWall = System.currentTimeMillis();
                 listenStart = baseWall;
@@ -384,6 +385,7 @@ final class Engine implements PlayerListener, Runnable {
     private static void resume() {
         try {
             player.start();
+            Eq.applyAfterStart();
             state = PLAYING;
             baseWall = System.currentTimeMillis();
             listenStart = baseWall;

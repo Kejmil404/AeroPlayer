@@ -38,7 +38,8 @@ Edycja używa zwykłego formularza telefonu, więc piszesz normalnie, z T9 i pol
   wyłącznie telefon – jedna głośność zamiast dwóch. Aplikacja nie przechwytuje wtedy klawiszy głośności.
 - **Własna w aplikacji**: poprzednie zachowanie (klawisze głośności i góra/dół na ekranie odtwarzania
   zmieniają głośność samej aplikacji).
-- Gdy na ekranie odtwarzania jest tekst piosenki, ekran nie gaśnie (podświetlenie jest odświeżane co kilka sekund).
+- Gdy na ekranie odtwarzania jest tekst piosenki, aplikacja prosi telefon o stałe podświetlenie
+  (jedno wywołanie przy włączeniu tekstu, wyłączenie przy powrocie do okładki).
 
 ## Korektor
 

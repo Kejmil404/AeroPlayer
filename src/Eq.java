@@ -125,6 +125,26 @@ final class Eq {
         return r;
     }
 
+    /**
+     * Ponowne ustawienie po starcie odtwarzania. Telefon potrafi zignorowac ustawienia
+     * zadane przed start() (stad "trzeba wylaczyc i wlaczyc"), wiec po chwili
+     * przelaczamy korektor tak samo, jak robi to recznie uzytkownik.
+     */
+    static void applyAfterStart() {
+        if (!available || !Settings.eqOn) return;
+        Thread t = new Thread(new Runnable() {
+            public void run() {
+                try { Thread.sleep(300); } catch (InterruptedException e) { }
+                try {
+                    if (!available) return;
+                    be.enable(false);
+                    apply();
+                } catch (Throwable x) { }
+            }
+        });
+        t.start();
+    }
+
     static void preset(int p) {
         Settings.eqPreset = p;
         apply();
