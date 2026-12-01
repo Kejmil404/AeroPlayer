@@ -388,6 +388,17 @@ final class Covers implements Runnable {
             s = openArt(t);
             if (s == null) return null;
             int b0 = s.read(), b1 = s.read();
+            if (b0 == 0x89 && b1 == 'P') {
+                // PNG - wlasny dekoder strumieniowy (duze PNG nie mieszcza sie w pamieci telefonu)
+                Png png = new Png();
+                int[] p = null;
+                try { p = png.decode(s, target, true); } catch (IOException e) { p = null; }
+                if (p != null) {
+                    d[0] = png.width;
+                    d[1] = png.height;
+                    return p;
+                }
+            }
             if (b0 == 0xFF && b1 == 0xD8) {
                 Jpeg j = new Jpeg();
                 int[] p = null;
@@ -470,6 +481,17 @@ final class Covers implements Runnable {
         try {
             s = new Src(Files.in(path), 4096);
             int b0 = s.read(), b1 = s.read();
+            if (b0 == 0x89 && b1 == 'P') {
+                // PNG - wlasny dekoder strumieniowy (duze PNG nie mieszcza sie w pamieci telefonu)
+                Png png = new Png();
+                int[] p = null;
+                try { p = png.decode(s, target, true); } catch (IOException e) { p = null; }
+                if (p != null) {
+                    d[0] = png.width;
+                    d[1] = png.height;
+                    return p;
+                }
+            }
             if (b0 == 0xFF && b1 == 0xD8) {
                 Jpeg j = new Jpeg();
                 int[] p = null;

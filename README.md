@@ -117,7 +117,9 @@ Jeśli utwory jednego albumu mają różne osadzone okładki, każdy utwór poka
 ## Jak to działa
 
 - **Okładki**: własny dekoder JPEG skaluje obraz już w trakcie dekodowania (1/2, 1/4, 1/8), więc okładka 1500×1500 nie trafia do pamięci w pełnym rozmiarze.
-  Progresywne JPEG-i są dekodowane z samych współczynników DC (1/8). PNG i nietypowe JPEG-i idą przez dekoder telefonu.
+  Progresywne JPEG-i są dekodowane z samych współczynników DC (1/8). PNG ma własny strumieniowy dekoder
+  (z własnym DEFLATE, bo CLDC nie ma java.util.zip), też zmniejszający w trakcie czytania.
+  Tylko nietypowe przypadki (np. PNG z przeplotem) idą przez dekoder telefonu.
   Obsługiwane źródła: ID3v2.2/2.3/2.4 (APIC/PIC, także z unsynchronisation), MP4/M4A (`covr`), oraz `cover.jpg` / `folder.jpg` / `AlbumArt*Large.jpg` w folderze.
 - **Cache**: każda okładka jest dekodowana raz i zapisywana jako RGB565 w `AeroPlayer/cache/` na karcie (dwa rozmiary). Potem wczytanie to kilka ms.
 - **Wydajność**: tło, szklane paski i kule renderowane są raz przy zmianie motywu. Ekran przerysowuje się tylko przy zmianie albo animacji.

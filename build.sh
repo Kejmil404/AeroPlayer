@@ -29,7 +29,7 @@ for f in src/*.java; do
 done
 
 NAME=AeroPlayer
-VERSION=1.5.0
+VERSION=1.5.1
 
 rm -rf build
 mkdir -p build/classes build/preverified dist
